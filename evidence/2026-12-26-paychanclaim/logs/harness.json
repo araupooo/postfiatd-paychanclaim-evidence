@@ -1,0 +1,309 @@
+{
+  "cases": [
+    {
+      "case": "format_required_fields_present",
+      "detail": "sfChannel plus common required fields present: format ok",
+      "pass": true
+    },
+    {
+      "case": "format_missing_channel_rejected",
+      "detail": "sfChannel absent: construction rejects, no TER",
+      "pass": true
+    },
+    {
+      "case": "format_missing_common_required_rejected",
+      "detail": "sfAccount or sfFee absent: construction rejects, no TER",
+      "pass": true
+    },
+    {
+      "case": "format_optional_fields_absent_ok",
+      "detail": "sfAmount/sfBalance/sfSignature/sfPublicKey/sfCredentialIDs and common optionals absent: format ok",
+      "pass": true
+    },
+    {
+      "case": "gate_no_amendment_never_disabled",
+      "detail": "amendment uint256{} maps to no feature: type gate passes regardless of enabled state",
+      "pass": true
+    },
+    {
+      "case": "gate_extra_no_credentials_passes_without_feature",
+      "detail": "no sfCredentialIDs: checkExtraFeatures true even with featureCredentials off",
+      "pass": true
+    },
+    {
+      "case": "gate_extra_credentials_without_feature_disabled",
+      "detail": "sfCredentialIDs present, featureCredentials off: checkExtraFeatures false -> temDISABLED in flow",
+      "pass": true
+    },
+    {
+      "case": "gate_extra_credentials_with_feature_passes",
+      "detail": "sfCredentialIDs present, featureCredentials on: checkExtraFeatures true",
+      "pass": true
+    },
+    {
+      "case": "flags_close_renew_universal_pass_fix1543",
+      "detail": "tfClose, tfRenew, and both universal bits pass tfPayChanClaimMask with fix1543 on (close+renew together is a preflight matter, not a mask matter)",
+      "pass": true
+    },
+    {
+      "case": "flags_low_bit_invalid_fix1543",
+      "detail": "flags=0x00000001, 0x00040000, 0xFFFFFFFF with fix1543 on -> temINVALID_FLAG",
+      "pass": true
+    },
+    {
+      "case": "flags_any_bit_allowed_without_fix1543",
+      "detail": "fix1543 off: mask is 0, any flag bits pass the mask check, including 0xFFFFFFFF",
+      "pass": true
+    },
+    {
+      "case": "flags_inner_batch_without_batch_feature_invalid",
+      "detail": "tfInnerBatchTxn with featureBatch off -> temINVALID_FLAG, with or without fix1543",
+      "pass": true
+    },
+    {
+      "case": "preflight_balance_zero_bad_amount",
+      "detail": "sfBalance of zero XRP -> temBAD_AMOUNT; negative too",
+      "pass": true
+    },
+    {
+      "case": "preflight_balance_nonxrp_bad_amount",
+      "detail": "sfBalance in a non-XRP amount -> temBAD_AMOUNT",
+      "pass": true
+    },
+    {
+      "case": "preflight_amount_zero_or_nonxrp_bad_amount",
+      "detail": "sfAmount zero or non-XRP -> temBAD_AMOUNT",
+      "pass": true
+    },
+    {
+      "case": "preflight_balance_above_amount_bad_amount",
+      "detail": "sfBalance 600 above sfAmount 500, no signature -> temBAD_AMOUNT before any signature logic",
+      "pass": true
+    },
+    {
+      "case": "preflight_balance_equal_or_below_amount_passes",
+      "detail": "sfBalance equal to or below sfAmount passes; either field alone passes",
+      "pass": true
+    },
+    {
+      "case": "preflight_close_and_renew_malformed",
+      "detail": "tfClose and tfRenew together -> temMALFORMED; either alone passes",
+      "pass": true
+    },
+    {
+      "case": "preflight_sig_without_pubkey_malformed",
+      "detail": "sfSignature without sfPublicKey -> temMALFORMED",
+      "pass": true
+    },
+    {
+      "case": "preflight_sig_without_balance_malformed",
+      "detail": "sfSignature without sfBalance -> temMALFORMED, even with sfAmount and sfPublicKey present",
+      "pass": true
+    },
+    {
+      "case": "preflight_sig_bad_pubkey_type_malformed",
+      "detail": "sfSignature with an unrecognised public key type -> temMALFORMED",
+      "pass": true
+    },
+    {
+      "case": "preflight_sig_invalid_bad_signature",
+      "detail": "signature fails canonical verification over channel key and authorized amount -> temBAD_SIGNATURE",
+      "pass": true
+    },
+    {
+      "case": "preflight_sig_valid_passes_amount_defaults",
+      "detail": "valid signature passes with sfAmount as the authorized amount, and with sfAmount absent (authorized amount defaults to sfBalance)",
+      "pass": true
+    },
+    {
+      "case": "preflight_credentials_field_shape_malformed",
+      "detail": "credential IDs empty, duplicated, or more than 8 -> temMALFORMED; 8 distinct IDs pass checkFields",
+      "pass": true
+    },
+    {
+      "case": "preclaim_no_feature_base_success",
+      "detail": "featureCredentials off: base preclaim tesSUCCESS, credential state not consulted",
+      "pass": true
+    },
+    {
+      "case": "preclaim_feature_no_credentials_success",
+      "detail": "featureCredentials on, no sfCredentialIDs: tesSUCCESS",
+      "pass": true
+    },
+    {
+      "case": "preclaim_credential_missing_bad_credentials",
+      "detail": "credential ID not in ledger -> tecBAD_CREDENTIALS",
+      "pass": true
+    },
+    {
+      "case": "preclaim_credential_wrong_subject_bad_credentials",
+      "detail": "credential subject is not the transaction account -> tecBAD_CREDENTIALS",
+      "pass": true
+    },
+    {
+      "case": "preclaim_credential_not_accepted_bad_credentials",
+      "detail": "credential not accepted (lsfAccepted clear) -> tecBAD_CREDENTIALS",
+      "pass": true
+    },
+    {
+      "case": "preclaim_credential_valid_success",
+      "detail": "existing, own, accepted credentials pass; a later bad ID still fails the whole check",
+      "pass": true
+    },
+    {
+      "case": "apply_no_channel_tec_no_target",
+      "detail": "no ltPAYCHAN entry at sfChannel -> tecNO_TARGET, no effects (not tecNO_ENTRY)",
+      "pass": true
+    },
+    {
+      "case": "apply_cancelafter_reached_closes_before_permission",
+      "detail": "closeTime == sfCancelAfter: channel closes and refunds Amount-Balance even for a third-party caller, before the permission check",
+      "pass": true
+    },
+    {
+      "case": "apply_expiration_reached_closes",
+      "detail": "closeTime == sfExpiration: channel closes with refund 800 and owner count -1",
+      "pass": true
+    },
+    {
+      "case": "apply_before_expiry_no_close",
+      "detail": "closeTime one second before sfExpiration and sfCancelAfter: no close, plain no-op success",
+      "pass": true
+    },
+    {
+      "case": "apply_third_party_no_permission",
+      "detail": "caller neither src nor dst, channel live -> tecNO_PERMISSION, no effects",
+      "pass": true
+    },
+    {
+      "case": "apply_no_balance_no_flags_src_success_noop",
+      "detail": "src caller, no sfBalance, no flags: tesSUCCESS no-op",
+      "pass": true
+    },
+    {
+      "case": "apply_no_balance_no_flags_dst_success_noop",
+      "detail": "dst caller, no sfBalance, no flags: tesSUCCESS no-op",
+      "pass": true
+    },
+    {
+      "case": "apply_amount_without_balance_no_payment",
+      "detail": "sfAmount alone never pays in doApply: only sfBalance opens the payment block",
+      "pass": true
+    },
+    {
+      "case": "apply_dst_claim_without_signature_bad_signature",
+      "detail": "dst claims sfBalance without sfSignature -> temBAD_SIGNATURE",
+      "pass": true
+    },
+    {
+      "case": "apply_src_claim_without_signature_pays",
+      "detail": "src claims sfBalance without sfSignature: pays, no signature needed from the owner",
+      "pass": true
+    },
+    {
+      "case": "apply_signature_pubkey_mismatch_bad_signer",
+      "detail": "sfPublicKey differs from the channel sfPublicKey -> temBAD_SIGNER, for dst and src callers alike",
+      "pass": true
+    },
+    {
+      "case": "apply_req_above_chan_funds_unfunded_payment",
+      "detail": "requested balance 1001 above channel Amount 1000 -> tecUNFUNDED_PAYMENT",
+      "pass": true
+    },
+    {
+      "case": "apply_req_equal_chan_balance_unfunded_payment",
+      "detail": "requested balance equal to channel Balance 200: nothing requested -> tecUNFUNDED_PAYMENT",
+      "pass": true
+    },
+    {
+      "case": "apply_req_below_chan_balance_unfunded_payment",
+      "detail": "requested balance below channel Balance -> tecUNFUNDED_PAYMENT; Balance never moves backwards",
+      "pass": true
+    },
+    {
+      "case": "apply_dst_account_absent_tec_no_dst",
+      "detail": "destination account entry absent at payment time -> tecNO_DST",
+      "pass": true
+    },
+    {
+      "case": "apply_src_claim_disallow_xrp_tec_no_target",
+      "detail": "featureDepositAuth off, src-initiated claim, dst has lsfDisallowXRP -> tecNO_TARGET",
+      "pass": true
+    },
+    {
+      "case": "apply_dst_claim_disallow_xrp_still_pays",
+      "detail": "featureDepositAuth off, dst-initiated claim with signature, dst has lsfDisallowXRP: the check only fires for src-initiated claims, payment proceeds",
+      "pass": true
+    },
+    {
+      "case": "apply_deposit_auth_failure_passthrough",
+      "detail": "featureDepositAuth on: verifyDepositPreauth result propagates (tecNO_PERMISSION / tecEXPIRED modelled)",
+      "pass": true
+    },
+    {
+      "case": "apply_successful_claim_delta_only",
+      "detail": "Amount 1000, Balance 200 -> 500: dst credited exactly the 300 delta, Amount unchanged, no owner-count or refund effect, channel stays open",
+      "pass": true
+    },
+    {
+      "case": "renew_by_src_clears_expiration",
+      "detail": "tfRenew by src clears sfExpiration, channel stays open, no payment",
+      "pass": true
+    },
+    {
+      "case": "renew_by_dst_no_permission",
+      "detail": "tfRenew by dst -> tecNO_PERMISSION, expiration kept",
+      "pass": true
+    },
+    {
+      "case": "close_by_dst_immediate_refund_erase",
+      "detail": "tfClose by dst closes immediately: owner dir removed, refund 800 to src, owner count -1, erase last",
+      "pass": true
+    },
+    {
+      "case": "close_by_src_dry_immediate_zero_refund",
+      "detail": "tfClose by src with Balance == Amount closes immediately with zero refund",
+      "pass": true
+    },
+    {
+      "case": "close_by_src_not_dry_sets_settle_expiration",
+      "detail": "tfClose by src, not dry, no expiration: sfExpiration set to closeTime + sfSettleDelay, channel stays open",
+      "pass": true
+    },
+    {
+      "case": "close_by_src_expiration_only_moves_earlier",
+      "detail": "tfClose by src keeps an earlier existing expiration, and lowers a later one to closeTime + sfSettleDelay",
+      "pass": true
+    },
+    {
+      "case": "claim_then_close_dst_pays_then_refunds_rest",
+      "detail": "dst claims Balance 500 with tfClose: dst credited 300 first, then close refunds the remaining 500 to src",
+      "pass": true
+    },
+    {
+      "case": "claim_then_renew_dst_tec_after_payment_block",
+      "detail": "dst claims then tfRenew: payment block runs first, renew then returns tecNO_PERMISSION in-function (persistence is apply-machinery, see report)",
+      "pass": true
+    },
+    {
+      "case": "close_helper_failures_and_recipient_dir_gate",
+      "detail": "owner-dir failure tefBAD_LEDGER with no effects; recipient-dir removal only when sfDestinationNode present and fixPayChanRecipientOwnerDir on, its failure tefBAD_LEDGER after the owner effect; src account absent tefINTERNAL; no failure erases",
+      "pass": true
+    },
+    {
+      "case": "flow_precedence_chain",
+      "detail": "format before extra-features before flags before own preflight before generic preclaim before credential preclaim before doApply",
+      "pass": true
+    },
+    {
+      "case": "flow_full_success_claim_and_close",
+      "detail": "valid format, flags, signature preflight, preclaim, dst claim with tfClose: tesSUCCESS, dst +300, refund 500, erase last",
+      "pass": true
+    }
+  ],
+  "digest": "4f50b8cd02ac20148bfc18f98899ca477e2993b9bc50235031ceed92452bc489",
+  "overall_pass": true,
+  "passed": 60,
+  "pin": "0085a1ff885d6a446369cf73a4430f75af22be55",
+  "total": 60
+}
